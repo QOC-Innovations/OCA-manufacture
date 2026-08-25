@@ -17,7 +17,7 @@ class StockMove(models.Model):
         mrp_order = move.raw_material_production_id
         return {
             "date": move.date,
-            "name": "{} / {}".format(mrp_order.name, move.product_id.display_name),
+            "name": f"{mrp_order.name} / {move.product_id.display_name}",
             "ref": mrp_order.name,
             "account_id": mrp_order.analytic_account_id.id,
             "manufacturing_order_id": mrp_order.id,
