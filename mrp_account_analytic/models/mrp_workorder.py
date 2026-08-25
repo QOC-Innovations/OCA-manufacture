@@ -16,7 +16,7 @@ class MrpWorkcenterProductivity(models.Model):
         self.ensure_one()
         return {
             "name": f"{self.production_id.name} / {self.workorder_id.name}",
-            "account_id": self.production_id.analytic_account_id.id,
+            "account_id": self.production_id.analytic_account_ids[:1].id,
             "date": fields.Date.today(),
             "company_id": self.company_id.id,
             "manufacturing_order_id": self.production_id.id,
@@ -28,7 +28,7 @@ class MrpWorkcenterProductivity(models.Model):
     def generate_mrp_work_analytic_line(self):
         AnalyticLine = self.env["account.analytic.line"].sudo()
         for timelog in self:
-            if not timelog.production_id.analytic_account_id:
+            if not timelog.production_id.analytic_account_ids:
                 continue
             line_vals = timelog._prepare_mrp_workorder_analytic_item()
             analytic_line = AnalyticLine.create(line_vals)

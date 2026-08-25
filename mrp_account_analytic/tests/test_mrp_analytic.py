@@ -1,7 +1,9 @@
-from odoo.tests import Form, common
+from odoo.tests import Form
+
+from odoo.addons.base.tests.common import BaseCommon
 
 
-class TestMRP(common.TransactionCase):
+class TestMRP(BaseCommon):
     """
     Create a Manufacturing Order, with Raw Materials and Operations.
     Consuming raw materials generates or updates Analytic Items.
@@ -10,10 +12,10 @@ class TestMRP(common.TransactionCase):
 
     def setUp(self):
         super().setUp()
+        # Work Orders are only available with the Work Orders feature enabled
+        self.env.user.group_ids += self.env.ref("mrp.group_mrp_routings")
         # Analytic Account
-        analytic_plan = self.env["account.analytic.plan"].create(
-            {"name": "Plan Test", "company_id": False}
-        )
+        analytic_plan = self.env["account.analytic.plan"].create({"name": "Plan Test"})
         self.analytic_1 = self.env["account.analytic.account"].create(
             {"name": "Job 1", "plan_id": analytic_plan.id}
         )
@@ -28,14 +30,14 @@ class TestMRP(common.TransactionCase):
         self.product_lemonade = self.env["product.product"].create(
             {
                 "name": "Lemonade",
-                "type": "product",
+                "is_storable": True,
                 "standard_price": 20,
             }
         )
         self.product_lemon = self.env["product.product"].create(
             {
                 "name": "Lemon",
-                "type": "product",
+                "is_storable": True,
                 "standard_price": 1,
             }
         )
@@ -76,7 +78,7 @@ class TestMRP(common.TransactionCase):
         mo_create_form.bom_id = self.mrp_bom_lemonade
         mo_create_form.product_qty = 1
         self.mo_lemonade = mo_create_form.save()
-        self.mo_lemonade.analytic_account_id = self.analytic_1
+        self.mo_lemonade.analytic_account_ids = self.analytic_1
         self.mo_lemonade.action_confirm()
 
     def test_100_one_step_produce(self):
@@ -101,9 +103,9 @@ class TestMRP(common.TransactionCase):
 
     def test_110_two_step_produce(self):
         # Consume some raw material
-        self.mo_lemonade.move_raw_ids.write({"quantity_done": 1})
-        self.mo_lemonade.move_raw_ids.write({"quantity_done": 2})
-        self.mo_lemonade.move_raw_ids.write({"quantity_done": 4})
+        self.mo_lemonade.move_raw_ids.write({"quantity": 1, "picked": True})
+        self.mo_lemonade.move_raw_ids.write({"quantity": 2, "picked": True})
+        self.mo_lemonade.move_raw_ids.write({"quantity": 4, "picked": True})
         # Work on operations up to 15 minutes
         self.mo_lemonade.workorder_ids.write({"duration": 5})
         self.mo_lemonade.workorder_ids.write({"duration": 10})

@@ -4,13 +4,14 @@
 {
     "name": "Manufacturing Analytic Items",
     "summary": "Consuming raw materials and operations generated Analytic Items",
-    "version": "16.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Manufacturing",
     "author": "Open Source Integrators, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/manufacture",
     "license": "AGPL-3",
     "depends": ["mrp_account"],
     "data": [
+        "views/mrp_production_view.xml",
         "views/account_analytic_line_view.xml",
     ],
     "installable": True,
